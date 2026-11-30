@@ -32,19 +32,23 @@ class TransferService
                 'team_id'    => (int) $row['from_team_id'],
                 'team_name'  => $row['from_team_name'],
                 'team_code'  => $row['from_team_code'] ?? null,
+                'logo_url'   => Team::resolveLogoUrl($row['from_team_name']),
             ] : (!empty($row['from_team_name']) ? [
                 'team_id'    => null,
                 'team_name'  => $row['from_team_name'],
                 'team_code'  => null,
+                'logo_url'   => Team::resolveLogoUrl($row['from_team_name']),
             ] : null),
             'to_team'          => $row['to_team_id'] ? [
                 'team_id'    => (int) $row['to_team_id'],
                 'team_name'  => $row['to_team_name'],
                 'team_code'  => $row['to_team_code'] ?? null,
+                'logo_url'   => Team::resolveLogoUrl($row['to_team_name']),
             ] : (!empty($row['to_team_name']) ? [
                 'team_id'    => null,
                 'team_name'  => $row['to_team_name'],
                 'team_code'  => null,
+                'logo_url'   => Team::resolveLogoUrl($row['to_team_name']),
             ] : null),
             'transfer_type'    => $row['transfer_type'],    // transfer | loan
             'transfer_date'    => $row['transfer_date'],
@@ -115,6 +119,7 @@ class TransferService
                 'team_id'    => (int) $team['team_id'],
                 'team_name'  => $team['team_name'],
                 'team_code'  => $team['team_code'] ?? null,
+                'logo_url'   => Team::resolveLogoUrl($team['team_name']),
             ],
             'total_transfers_in'  => count($in),
             'total_transfers_out' => count($out),
