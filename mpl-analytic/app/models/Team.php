@@ -17,6 +17,8 @@ class Team
 
     public static function resolveLogoUrl(string $teamName): ?string
     {
+        $baseName = trim((string) preg_replace('/\s*\(Inactive\)\s*$/i', '', $teamName));
+
         $map = [
             'ONIC'                  => 'https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/onic-b-256.png',
             'Dewa United Esports'   => 'https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/dewa-united-500.png',
@@ -29,9 +31,28 @@ class Team
             'Natus Vincere'         => 'https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/NAVI-2.png',
             'Aura Fire'             => 'https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/aura-500.png',
             'Rebellion Esports'     => 'https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/rbl-500.png',
+            // Tim akademi & tim luar MPL ID (untuk data transfer)
+            'Aurora Gaming PH'      => 'https://wsrv.nl/?url=https://liquipedia.net/commons/images/3/32/Aurora_Gaming_2025_full_allmode.png',
+            'Bigetron Academy'      => 'https://wsrv.nl/?url=https://liquipedia.net/commons/images/6/6b/Bigetron_Academy_lightmode.png',
+            'Bigetron MY by VIT'    => 'https://wsrv.nl/?url=https://liquipedia.net/commons/images/5/58/Bigetron_by_Vitality_full_lightmode.png',
+            'Dewa United Heka'      => 'https://wsrv.nl/?url=https://liquipedia.net/commons/images/0/09/Dewa_United_Heka_allmode.png',
+            'EVOS Holy'             => 'https://wsrv.nl/?url=https://liquipedia.net/commons/images/4/45/Evos_Holy_mlbb_allmode.png',
+            'EVOS Icon'             => 'https://wsrv.nl/?url=https://liquipedia.net/commons/images/4/46/EVOS_Icon_allmode.png',
+            'Geek Fam Jr'           => 'https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/geek-500.png',
+            'Invictus Gaming'       => 'https://wsrv.nl/?url=https://liquipedia.net/commons/images/c/ce/Invictus_Gaming_full_lightmode.png',
+            'Natus Vincere Junior'  => 'https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/NAVI-2.png',
+            'ONIC Prime'            => 'https://wsrv.nl/?url=https://liquipedia.net/commons/images/b/bf/ONIC_Esports_lightmode.png',
+            'RRQ Sena'              => 'https://wsrv.nl/?url=https://liquipedia.net/commons/images/1/1e/Rex_Regum_Qeon_allmode.png',
+            'RRQ Tora'              => 'https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/rrq-500.png',
+            'Team Falcons PH'       => 'https://wsrv.nl/?url=https://liquipedia.net/commons/images/e/e9/Team_Falcons_2022_full_lightmode.png',
+            'Team Liquid ID Academy'=> 'https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/TLID-Primary500x500.png',
+            'Team Rey'              => 'https://wsrv.nl/?url=https://liquipedia.net/commons/images/9/93/Team_Rey_Full_allmode.png',
+            'Team Vitality'         => 'https://wsrv.nl/?url=https://liquipedia.net/commons/images/6/63/Team_Vitality_2026_full_darkmode.png',
+            'Twisted Minds PH'      => 'https://wsrv.nl/?url=https://liquipedia.net/commons/images/5/5c/Twisted_Minds_2023_full_lightmode.png',
+            'Free Agent'            => 'https://cdn.jsdelivr.net/gh/Dani0601/manajemen-proyek-kelompok-4@BEDani/mpl-analytic/public/assets/images/teams/free-agent.svg',
         ];
 
-        return $map[$teamName] ?? null;
+        return $map[$baseName] ?? null;
     }
 
     // =========================================================================

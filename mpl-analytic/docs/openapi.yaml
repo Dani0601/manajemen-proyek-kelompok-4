@@ -3090,6 +3090,7 @@ paths:
                         team_id: 9
                         team_name: ONIC
                         team_code: ONIC
+                        logo_url: https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/onic-b-256.png
                       total_transfers_in: 2
                       total_transfers_out: 0
                       transfers_in:
@@ -3103,6 +3104,7 @@ paths:
                           team_id: 9
                           team_name: ONIC
                           team_code: ONIC
+                          logo_url: https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/onic-b-256.png
                         transfer_type: loan
                         transfer_date: '2026-07-01'
                         liquipedia_ref: https://liquipedia.net/mobilelegends/MPL/Indonesia/Season_18
@@ -3121,6 +3123,7 @@ paths:
                           team_id: 9
                           team_name: ONIC
                           team_code: ONIC
+                          logo_url: https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/onic-b-256.png
                         transfer_type: transfer
                         transfer_date: '2026-07-01'
                         liquipedia_ref: https://liquipedia.net/mobilelegends/MPL/Indonesia/Season_18
@@ -3245,6 +3248,7 @@ paths:
                       team_id: 2
                       team_name: RRQ Hoshi
                       team_code: RRQ
+                      logo_url: https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/rrq-500.png
                     transfer_type: transfer
                     transfer_date: '2026-08-01'
                     liquipedia_ref: https://liquipedia.net/mobilelegends/MPL/Indonesia/Season_18
@@ -3259,6 +3263,7 @@ paths:
                       team_id: 9
                       team_name: ONIC
                       team_code: ONIC
+                      logo_url: https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/onic-b-256.png
                     transfer_type: loan
                     transfer_date: '2026-07-01'
                     liquipedia_ref: https://liquipedia.net/mobilelegends/MPL/Indonesia/Season_18
@@ -3336,6 +3341,7 @@ paths:
                           team_id: 2
                           team_name: RRQ Hoshi
                           team_code: RRQ
+                          logo_url: https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/rrq-500.png
                         transfer_type: transfer
                         transfer_date: '2026-08-01'
                         liquipedia_ref: https://liquipedia.net/mobilelegends/MPL/Indonesia/Season_18
