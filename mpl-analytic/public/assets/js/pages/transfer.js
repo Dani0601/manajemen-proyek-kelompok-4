@@ -13,50 +13,78 @@
   };
 
   const PAGE_SIZE = 5;
+  const FETCH_LIMIT = 100;   // batas maksimum BE per request
+  const MAX_FETCH_PAGES = 10;
   const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-
-  // ===== MOCK (hapus saat endpoint BE siap) =====
-  const T = (id, name) => ({ team_id: id, team_name: name, logo_url: "" });
-  const MOCK = { transfers: [
-    { transfer_id: 1, player_name: "Benny",   from_team: T(1, "EVOS"),          to_team: T(2, "RRQ Hoshi"),      transfer_type: "Transfer", transfer_date: "2026-11-21" },
-    { transfer_id: 2, player_name: "Kyy",     from_team: T(3, "Bigetron"),      to_team: T(5, "Alter Ego"),      transfer_type: "Loan",       transfer_date: "2026-11-20" },
-    { transfer_id: 3, player_name: "Alberttt",from_team: T(4, "Alter Ego"),     to_team: T(6, "ONIC"),           transfer_type: "Loan",          transfer_date: "2026-11-19" },
-    { transfer_id: 4, player_name: "Kabuki",  from_team: T(5, "Dewa United"),   to_team: T(1, "EVOS"),          transfer_type: "Transfer", transfer_date: "2026-11-18" },
-    { transfer_id: 5, player_name: "Pano",    from_team: T(2, "RRQ Hoshi"),     to_team: T(7, "Geek Fam"),       transfer_type: "Loan",          transfer_date: "2026-11-17" },
-    { transfer_id: 6, player_name: "Clover",  from_team: T(6, "ONIC"),          to_team: T(2, "RRQ Hoshi"),      transfer_type: "Loan",       transfer_date: "2026-11-16" },
-    { transfer_id: 7, player_name: "Zeys",    from_team: T(1, "EVOS"),          to_team: T(4, "Alter Ego"),      transfer_type: "Transfer", transfer_date: "2026-11-15" },
-  ] };
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  async function fetchTransfers() { await wait(600); return MOCK; }
-  // ===== akhir MOCK =====
+  const TYPE_LABEL = { transfer: "Transfer", loan: "Pinjaman" };
 
   const state = { all: [], page: 1 };
 
+  // ---------- Util ----------
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
   ));
 
-  // "2026-11-21" -> "21 November 2026"
+  // "2026-10-27" -> "27 Oktober 2026"
   function fmtDate(v) {
     const d = new Date(`${String(v || "").slice(0, 10)}T00:00:00`);
     return Number.isNaN(d.getTime()) ? "-" : `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
   }
 
+  // ---------- Ambil data ----------
+  // Mengambil semua transfer. Normalnya 1 request (84 data < 100).
+  async function fetchAll() {
+    let page = 1;
+    let totalPages = 1;
+    let all = [];
+    do {
+      const body = await window.ApiClient.getTransfers({ page, limit: FETCH_LIMIT });
+      all = all.concat(Array.isArray(body?.transfers) ? body.transfers : []);
+      totalPages = Number(body?.pagination?.total_pages) || 1;
+      page += 1;
+    } while (page <= totalPages && page <= MAX_FETCH_PAGES);
+    return all;
+  }
+
+  // Daftar tim untuk dropdown (dari /teams, bukan dari data transfer,
+  // karena banyak tim di data transfer tidak punya team_id)
+  async function fetchTeams() {
+    const body = await window.ApiClient.getTeams();
+    const list = Array.isArray(body) ? body : (body?.teams ?? body?.data ?? []);
+    return list
+      .map((t) => ({ id: t.team_id ?? t.id, name: t.team_name ?? t.name ?? "" }))
+      .filter((t) => t.id !== undefined && t.id !== null && t.name)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
   // ---------- Normalisasi ----------
-  function normalize(body) {
-    const list = Array.isArray(body?.transfers) ? body.transfers : [];
-    const team = (t) => ({ id: t?.team_id ?? null, name: t?.team_name || "-", logo: t?.logo_url || "" });
+  function logoOf(t) {
+    if (t?.team_id === null || t?.team_id === undefined) return "";   // tim luar MPL: tanpa logo
+    try { return window.TeamAssets?.logo(t) || t.logo_url || ""; } catch (e) { return t.logo_url || ""; }
+  }
+
+  function normalizeTeam(t) {
+    return {
+      id: t?.team_id ?? null,
+      name: t?.team_name || "-",
+      code: t?.team_code || "",
+      logo: logoOf(t),
+    };
+  }
+
+  function normalize(list) {
     return list
       .map((t) => ({
         id: t.transfer_id,
-        player: t.player_name || "",
-        photo: t.player_photo_url || t.photo_url || "",
-        from: team(t.from_team),
-        to: team(t.to_team),
-        type: t.transfer_type || "-",
+        player: t.player?.player_name || "-",
+        playerId: t.player?.player_id ?? null,
+        photo: t.player?.player_photo_url || "",
+        from: normalizeTeam(t.from_team),
+        to: normalizeTeam(t.to_team),
+        type: t.transfer_type || "",
         date: t.transfer_date || "",
       }))
-      .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.id - a.id);
   }
 
   // ---------- Filter ----------
@@ -71,40 +99,61 @@
   }
 
   // ---------- Render ----------
-  const img = (cls, src) =>
+  const imgTag = (cls, src) =>
     `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" onerror="this.onerror=null;this.style.visibility='hidden'">`;
 
-  function teamCell(t) {
-    return `<span class="tf-cell">${img("tf-logo", t.logo)}<span class="tf-cell__name">${esc(t.name)}</span></span>`;
+  function photoCell(t) {
+    if (t.photo) return imgTag("tf-photo", t.photo);
+    return `<span class="tf-photo tf-photo--empty" aria-hidden="true">${esc(t.player.charAt(0).toUpperCase())}</span>`;
   }
 
-  function row(t, selectedTeam) {
-    let dir = "";
-    if (selectedTeam) {
-      dir = String(t.to.id) === selectedTeam
-        ? '<span class="tf-dir tf-dir--in">Masuk</span>'
-        : '<span class="tf-dir tf-dir--out">Keluar</span>';
-    }
+  function teamCell(t) {
+    const logo = t.logo ? imgTag("tf-logo", t.logo) : "";
+    return `<span class="tf-cell">${logo}<span class="tf-cell__name">${esc(t.name)}</span></span>`;
+  }
+
+
+  function row(t) {
+    const label = TYPE_LABEL[t.type] || t.type || "-";
     return `
       <tr>
-        <td data-label="Pemain"><span class="tf-cell tf-player">${img("tf-photo", t.photo)}<span class="tf-cell__name">${esc(t.player)}</span>${dir}</span></td>
+        <td data-label="Pemain"><span class="tf-cell tf-player">${photoCell(t)}<span class="tf-player__text"><span class="tf-cell__name">${esc(t.player)}</span></span></span></td>
         <td data-label="Tim Asal">${teamCell(t.from)}</td>
-        <td class="tf-arrow" aria-hidden="true">&rarr;</td>
         <td data-label="Tim Baru">${teamCell(t.to)}</td>
-        <td data-label="Jenis Transfer"><span class="tf-badge">${esc(t.type)}</span></td>
+        <td data-label="Jenis Transfer"><span class="tf-badge">${esc(label)}</span></td>
         <td data-label="Tanggal">${esc(fmtDate(t.date))}</td>
       </tr>`;
   }
 
+  // Daftar nomor halaman ringkas: 1 ... 4 5 6 ... 17
+  function pageList(current, total) {
+    const set = new Set([1, total, current - 1, current, current + 1]);
+    const nums = [...set].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+    const out = [];
+    nums.forEach((n, i) => {
+      if (i > 0 && n - nums[i - 1] > 1) out.push("...");
+      out.push(n);
+    });
+    return out;
+  }
+
+  const CHEV_L = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  const CHEV_R = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+
   function renderPager(totalPages) {
     if (totalPages <= 1) { el.pager.hidden = true; el.pager.innerHTML = ""; return; }
     el.pager.hidden = false;
-    const btn = (label, page, attrs = "") => `<button type="button" class="tf-pager__btn" data-page="${page}" ${attrs}>${label}</button>`;
-    let html = btn("&lsaquo;", state.page - 1, state.page === 1 ? "disabled" : 'aria-label="Sebelumnya"');
-    for (let p = 1; p <= totalPages; p++) {
-      html += btn(p, p, p === state.page ? 'aria-current="page"' : "");
-    }
-    html += btn("&rsaquo;", state.page + 1, state.page === totalPages ? "disabled" : 'aria-label="Berikutnya"');
+
+    const num = (p) =>
+      `<button type="button" class="tf-pager__btn" data-page="${p}"${p === state.page ? ' aria-current="page"' : ""}>${p}</button>`;
+    const arrow = (cls, icon, page, label, off) =>
+      `<button type="button" class="tf-pager__arrow ${cls}" data-page="${page}" aria-label="${label}"${off ? " disabled" : ""}>${icon}</button>`;
+
+    let html = arrow("tf-pager__arrow--prev", CHEV_L, state.page - 1, "Halaman sebelumnya", state.page === 1);
+    pageList(state.page, totalPages).forEach((p) => {
+      html += p === "..." ? '<span class="tf-pager__gap" aria-hidden="true">&hellip;</span>' : num(p);
+    });
+    html += arrow("tf-pager__arrow--next", CHEV_R, state.page + 1, "Halaman berikutnya", state.page === totalPages);
     el.pager.innerHTML = html;
   }
 
@@ -115,13 +164,14 @@
     const totalPages = Math.ceil(rows.length / PAGE_SIZE);
     state.page = Math.min(state.page, totalPages);
     const start = (state.page - 1) * PAGE_SIZE;
-    el.body.innerHTML = rows.slice(start, start + PAGE_SIZE).map((t) => row(t, el.team.value)).join("");
+    el.body.innerHTML = rows.slice(start, start + PAGE_SIZE).map(row).join("");
     renderPager(totalPages);
     setView("ready");
   }
 
   // ---------- State tampilan ----------
   function setView(name) {
+    root.classList.toggle("is-loading", name === "loading");
     root.dataset.state = name;
     el.wrap.hidden = name !== "ready";
     el.skeleton.hidden = name !== "loading";
@@ -129,34 +179,34 @@
     el.empty.hidden = name !== "empty";
     el.error.hidden = name !== "error";
     if (name === "loading" && !el.skeleton.firstChild) {
-      el.skeleton.innerHTML = '<div class="tf-skel__row"></div>'.repeat(6);
+      el.skeleton.innerHTML =
+        '<div class="tf-skel__head">' + '<span class="tf-skel__cell"></span>'.repeat(5) + "</div>" +
+        '<div class="tf-skel__row"></div>'.repeat(6);
     }
   }
 
-  function fillFilters() {
-    const teams = new Map();
-    const types = new Set();
-    state.all.forEach((t) => {
-      [t.from, t.to].forEach((x) => { if (x.id !== null) teams.set(String(x.id), x.name); });
-      if (t.type && t.type !== "-") types.add(t.type);
-    });
+  function fillFilters(teams) {
     el.team.innerHTML = '<option value="">Semua Tim</option>' +
-      [...teams].sort((a, b) => a[1].localeCompare(b[1]))
-        .map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join("");
+      teams.map((t) => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("");
     el.type.innerHTML = '<option value="">Semua Jenis</option>' +
-      [...types].sort().map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+      Object.entries(TYPE_LABEL).map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
     el.team.disabled = false;
     el.type.disabled = false;
   }
 
-  // ---------- Muat data ----------
+  // ---------- Muat halaman ----------
   async function load() {
     setView("loading");
     try {
-      state.all = normalize(await fetchTransfers());
+      // Daftar tim gagal dimuat bukan alasan menutup halaman: dropdown tetap "Semua Tim"
+      const [list, teams] = await Promise.all([
+        fetchAll(),
+        fetchTeams().catch((e) => { console.warn("[Transfer] daftar tim", e); return []; }),
+      ]);
+      state.all = normalize(list);
       state.page = 1;
+      fillFilters(teams);
       if (state.all.length === 0) { setView("empty"); return; }
-      fillFilters();
       render();
     } catch (err) {
       console.error("[Transfer]", err);
@@ -176,6 +226,12 @@
     render();
   });
   el.retry.addEventListener("click", load);
+
+  if (!window.ApiClient || typeof window.ApiClient.getTransfers !== "function") {
+    console.error("[Transfer] ApiClient.getTransfers belum tersedia. Periksa api-client.js.");
+    setView("error");
+    return;
+  }
 
   window.TransferPage = { load, setView };
   load();

@@ -32,33 +32,41 @@ require BASE_PATH . '/views/layouts/navbar.php';
         </label>
     </div>
 
+    <!-- Tabel data (5 kolom, tanpa panah) -->
     <div id="tf-table-wrap" class="tf-panel" hidden>
-        <table class="tf-table">
-            <thead>
-                <tr>
-                    <th scope="col">Pemain</th>
-                    <th scope="col">Tim Asal</th>
-                    <th scope="col"><span class="visually-hidden">Arah</span></th>
-                    <th scope="col">Tim Baru</th>
-                    <th scope="col">Jenis Transfer</th>
-                    <th scope="col">Tanggal</th>
-                </tr>
-            </thead>
-            <tbody id="tf-body"></tbody>
-        </table>
+        <div class="tf-tablebox">
+            <table class="tf-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Pemain</th>
+                        <th scope="col">Tim Asal</th>
+                        <th scope="col">Tim Baru</th>
+                        <th scope="col">Jenis Transfer</th>
+                        <th scope="col">Tanggal</th>
+                    </tr>
+                </thead>
+                <tbody id="tf-body"></tbody>
+            </table>
+        </div>
         <nav id="tf-pager" class="tf-pager" aria-label="Halaman transfer"></nav>
     </div>
 
-    <div id="tf-skeleton" class="tf-panel tf-skel" hidden></div>
+    <!-- Skeleton: header abu-abu + baris kosong (diisi JS) -->
+    <div id="tf-skeleton" class="tf-panel tf-skel" aria-label="Memuat transfer" hidden></div>
 
-    <div id="tf-empty" class="tf-panel tf-empty" role="status" hidden>
-        <span class="tf-empty__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M7 18v-6M12 18V7M17 18v-9"/></svg>
-        </span>
-        <strong class="tf-empty__title">Belum ada data transfer</strong>
-        <span class="tf-empty__text">Data daftar transfer belum tersedia.</span>
+    <!-- Kosong: header abu-abu + kotak tinggi -->
+    <div id="tf-empty" class="tf-panel tf-emptybox" role="status" hidden>
+        <div class="tf-emptybox__head" aria-hidden="true"></div>
+        <div class="tf-empty">
+            <span class="tf-empty__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M7 18v-6M12 18V7M17 18v-9"/></svg>
+            </span>
+            <strong class="tf-empty__title">Belum ada data transfer</strong>
+            <span class="tf-empty__text">Data daftar transfer yang digunakan pertandingan ini belum tersedia</span>
+        </div>
     </div>
 
+    <!-- Error -->
     <div id="tf-error" class="tf-panel tf-empty" role="alert" hidden>
         <strong class="tf-empty__title">Gagal memuat data transfer</strong>
         <span class="tf-empty__text">Periksa koneksi internet Anda lalu coba lagi.</span>
