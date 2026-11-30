@@ -59,8 +59,9 @@
 
   // ---------- Normalisasi ----------
   function logoOf(t) {
-    if (t?.team_id === null || t?.team_id === undefined) return "";   // tim luar MPL: tanpa logo
-    try { return window.TeamAssets?.logo(t) || t.logo_url || ""; } catch (e) { return t.logo_url || ""; }
+    if (!t) return "";
+    if (t.logo_url) return t.logo_url;
+    try { return window.TeamAssets?.logo(t) || ""; } catch (e) { return ""; }
   }
 
   function normalizeTeam(t) {
