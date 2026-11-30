@@ -30,7 +30,8 @@
 .tf .tf-select {
     width: 100%;
     min-width: 0;
-    min-height: 32px;
+    height: 24px;
+    min-height: 24px;
     padding: 5px 5px;
     border: 1px solid var(--color-navy);
     border-radius: 6px;
@@ -344,7 +345,7 @@
 @media (min-width: 480px) {
     .tf .tf-title { font-size: 20px; }
     .tf .tf-search__input,
-    .tf .tf-select { min-height: 36px; font-size: 12px; }
+    .tf .tf-select { height: 28px; min-height: 28px; font-size: 12px; }
     .tf .tf-table th { font-size: 10px; padding: 8px 4px 8px 8px; }
     .tf .tf-table td { font-size: 10px; padding: 8px 4px 8px 8px; }
     .tf .tf-photo { width: 24px; height: 24px; }
@@ -364,7 +365,7 @@
     }
     .tf .tf-search__input,
     .tf .tf-select {
-        min-height: 48px;
+        min-height: 42px;
         padding: 8px 12px;
         border-radius: 8px;
         font-size: 20px;
