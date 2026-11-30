@@ -160,6 +160,20 @@ async function getHeroDetail(heroId) {
     return request(`/meta/trends${q}`);
   }
 
+  //card 15.2
+    // Card 15.2: daftar transfer pemain MPL Season 18.
+  // Respons: { transfers: [...], filters: {...}, pagination: {...} }
+  // Semua parameter opsional. Nilai kosong tidak dikirim ke server.
+  async function getTransfers({ page, limit, teamId, type } = {}) {
+    const params = new URLSearchParams();
+    if (page) params.set("page", page);
+    if (limit) params.set("limit", limit);
+    if (teamId) params.set("team_id", teamId);
+    if (type) params.set("transfer_type", type);
+    const q = params.toString();
+    return request(`/transfers${q ? `?${q}` : ""}`);
+  }
+
 
   window.ApiClient = {
     getDashboard,
@@ -180,6 +194,7 @@ async function getHeroDetail(heroId) {
     getMatchDrafts,
     getGameDrafts,
     getMetaTrends,
+    getTransfers,
     baseUrl: "http://menpro.test/manajemen-proyek-kelompok-4/mpl-analytic/public",
     // Tambahkan di dalam objek window.ApiClient
     searchHeroes: async function(query = '', role = '') {
