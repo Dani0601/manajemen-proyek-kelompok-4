@@ -241,30 +241,43 @@
 .md-dmsg__retry:focus-visible { outline: 2px solid #2F6FED; outline-offset: 2px; }
 
 .md-dphase { margin-bottom: 14px; border: 1px solid #172B4D; border-radius: 8px; overflow: hidden; background: #fff; }
-.md-dphase__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
-  padding: 6px 10px; background: #172B4D; color: #fff; font-size: 11px; font-weight: 700; }
-.md-dlegend { display: inline-flex; flex-wrap: wrap; gap: 2px 12px; font-size: 10px; }
-.md-dlegend__item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.md-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.md-dphase__head { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 7px 8px; background: #172B4D; color: #fff; font-size: 9px; font-weight: 700; }
+.md-dphase__head > span:first-child { min-width: 0; white-space: nowrap; }
+.md-dlegend { display: inline-flex; flex: 0 0 auto; flex-wrap: nowrap; gap: 2px 6px; font-size: 7px; font-weight: 600; }
+.md-dlegend__item { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.md-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
 .md-dot--blue, .md-dcell__no--blue, .md-dcell__side--blue { background: #2F6FED; }
 .md-dot--red, .md-dcell__no--red, .md-dcell__side--red { background: #D42626; }
 
-.md-dlist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 6px; margin: 0; padding: 12px 8px; list-style: none; }
-.md-dcell { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }
-.md-dcell__no { display: flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; padding: 0 3px;
-  border-radius: 999px; color: #fff; font-size: 9px; font-weight: 700; line-height: 1; }
-.md-dcell__side { padding: 1px 10px; border-radius: 999px; color: #fff; font-size: 9px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
-.md-dcell__icon { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: #e5e7eb; }
-.md-dcell__name { max-width: 100%; font-size: 9px; font-weight: 700; color: #172B4D; overflow-wrap: anywhere; line-height: 1.15; }
-.md-dcell__kind { font-size: 9px; font-weight: 700; color: #172B4D; }
+/* Mobile: 6 kolom per baris seperti Figma (nomor, label tim, ikon, nama, Ban/Pick) */
+.md-dlist { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 4px; margin: 0; padding: 10px 6px; list-style: none; }
+.md-dcell { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center; }
+.md-dcell__no { display: flex; align-items: center; justify-content: center; min-width: 14px; height: 14px; padding: 0 3px;
+  border-radius: 999px; color: #fff; font-size: 8px; font-weight: 700; line-height: 1; }
+.md-dcell__side { width: 100%; padding: 1px 0; border-radius: 999px; color: #fff; font-size: 7px; font-weight: 600; line-height: 1.5; text-align: center; white-space: nowrap; }
+.md-dcell__icon { width: 100%; max-width: 48px; height: auto; aspect-ratio: 1; border-radius: 8px; object-fit: cover; background: #e5e7eb; }
+.md-dcell__name { max-width: 100%; font-size: 8px; font-weight: 700; color: #172B4D; overflow-wrap: anywhere; line-height: 1.15; }
+.md-dcell__kind { font-size: 8px; font-weight: 700; color: #172B4D; }
+
+/* Layar sangat sempit (360): kecilkan sedikit agar judul dan legenda tetap satu baris */
+@media (max-width: 380px) {
+  .md-dphase__head { font-size: 8px; padding: 7px 6px; gap: 4px; }
+  .md-dlegend { font-size: 6.5px; gap: 2px 4px; }
+  .md-dot { width: 5px; height: 5px; }
+}
 
 @media (min-width: 768px) {
   .md-draft__title { font-size: 18px; }
-  .md-dphase__head { font-size: 12px; padding: 7px 14px; }
-  .md-dlegend { font-size: 11px; }
-  .md-dlist { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 14px 12px; }
-  .md-dcell__icon { width: 52px; height: 52px; }
-  .md-dcell__name { font-size: 10px; }
+  .md-dphase__head { font-size: 12px; padding: 8px 14px; gap: 4px 12px; }
+  .md-dphase__head > span:first-child { white-space: normal; }
+  .md-dlegend { font-size: 11px; gap: 2px 12px; }
+  .md-dot { width: 8px; height: 8px; }
+  .md-dlist { padding: 14px 12px; }
+  .md-dcell__no { min-width: 16px; height: 16px; font-size: 9px; }
+  .md-dcell__side { width: auto; padding: 1px 10px; font-size: 9px; }
+  .md-dcell__icon { width: 52px; max-width: none; height: 52px; }
+  .md-dcell__name, .md-dcell__kind { font-size: 10px; }
 }
 
 /* ===== Semua gambar kotak, tidak ada yang bulat ===== */
