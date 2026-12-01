@@ -14,7 +14,7 @@
     font-size: 16px;
     font-weight: 700;
     line-height: 1.2;
-    color: var(--color-navy);
+    color: #000;
 }
 
 /* ---------- Filter: satu baris (pencarian | tim | jenis) ---------- */
@@ -27,7 +27,8 @@
 .tf .tf-field { display: block; min-width: 0; }
 
 .tf .tf-search__input,
-.tf .tf-select {
+.tf .tf-select,
+.tf .tf-dd__btn {
     width: 100%;
     min-width: 0;
     height: 24px;
@@ -51,7 +52,8 @@
 }
 .tf .tf-select { text-overflow: ellipsis; }
 .tf .tf-search__input:focus-visible,
-.tf .tf-select:focus-visible {
+.tf .tf-select:focus-visible,
+.tf .tf-dd__btn:focus-visible {
     outline: 2px solid var(--color-blue);
     outline-offset: 1px;
 }
@@ -69,7 +71,7 @@
 
 /* ---------- Tabel (mobile tetap tabel, rata kiri) ---------- */
 .tf .tf-tablebox {
-    border: 1px solid var(--color-navy);
+    border: 1px solid #000000;
     border-radius: 8px;
     overflow: hidden;
     background: #fff;
@@ -91,7 +93,7 @@
 }
 .tf .tf-table td {
     padding: 7px 3px 7px 6px;
-    border-top: 1px solid #94a3b8;
+    border-top: 1px solid #000000;
     color: var(--color-navy);
     font-size: 8px;
     font-weight: 500;
@@ -333,7 +335,8 @@
     color: transparent;
 }
 .tf.is-loading .tf-search__input,
-.tf.is-loading .tf-select {
+.tf.is-loading .tf-select,
+.tf.is-loading .tf-dd__btn {
     border-color: #D9D9D9;
     background-color: #D9D9D9;
     color: transparent;
@@ -345,7 +348,8 @@
 @media (min-width: 480px) {
     .tf .tf-title { font-size: 20px; }
     .tf .tf-search__input,
-    .tf .tf-select { height: 28px; min-height: 28px; font-size: 12px; }
+    .tf .tf-select,
+    .tf .tf-dd__btn { height: 28px; min-height: 28px; font-size: 12px; }
     .tf .tf-table th { font-size: 10px; padding: 8px 4px 8px 8px; }
     .tf .tf-table td { font-size: 10px; padding: 8px 4px 8px 8px; }
     .tf .tf-photo { width: 24px; height: 24px; }
@@ -356,7 +360,7 @@
 
 /* ---------- Desktop >= 768 px (font Figma: 30 / 20 / 15) ---------- */
 @media (min-width: 768px) {
-    .tf { gap: 16px; }
+    .tf { gap: 20px; }
     .tf .tf-title { font-size: 30px; }
 
     .tf .tf-filters {
@@ -364,11 +368,12 @@
         gap: 12px;
     }
     .tf .tf-search__input,
-    .tf .tf-select {
+    .tf .tf-select,
+    .tf .tf-dd__btn {
         min-height: 42px;
-        padding: 8px 12px;
+        padding: 5px 10px 5px 10px;
         border-radius: 8px;
-        font-size: 20px;
+        font-size: 15px;
     }
 
     .tf .tf-table th {
@@ -416,4 +421,84 @@
     .tf .tf-skel__cell { height: 14px; }
     .tf .tf-skel__row { height: 64px; }
     .tf.is-loading .tf-title { height: 30px; }
+}
+
+/* ---------- Dropdown: panah kustom (select asli + tombol custom) ---------- */
+.tf .tf-select,
+.tf .tf-dd__btn {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 28px;                       /* ruang untuk panah */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23172B4D' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 10px 10px;
+    text-overflow: ellipsis;
+}
+
+@media (min-width: 768px) {
+    .tf .tf-select,
+    .tf .tf-dd__btn {
+        padding-right: 40px;
+        background-position: right 16px center;
+        background-size: 14px 14px;
+    }
+}
+
+/* ---------- Dropdown custom (popup selebar field) ---------- */
+.tf .tf-dd {
+    --dd-fs: 10px;
+    --dd-pad: 6px 8px;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+.tf .tf-dd__native { display: none; }
+
+/* Hanya hal khusus tombol; ukuran/warna/border ikut aturan .tf-select di atas */
+.tf .tf-dd__btn {
+    display: block;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+}
+.tf .tf-dd__btn:disabled { opacity: .6; cursor: not-allowed; }
+
+.tf .tf-dd__list {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    width: 100%;                  /* sama persis dengan field */
+    max-height: 220px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: #fff;
+    border: 1px solid var(--color-navy);
+    border-radius: 6px;
+    z-index: 20;
+}
+.tf .tf-dd__list li {
+    padding: var(--dd-pad);
+    font-family: "Poppins", sans-serif;
+    font-size: var(--dd-fs);      /* mengikuti ukuran field */
+    line-height: 1.3;
+    color: var(--color-navy);
+    white-space: normal;          /* nama panjang turun ke baris bawah */
+    cursor: pointer;
+}
+.tf .tf-dd__list li:hover,
+.tf .tf-dd__list li.is-selected {
+    background: var(--color-blue);
+    color: #fff;
+}
+
+@media (min-width: 480px) {
+    .tf .tf-dd { --dd-fs: 12px; --dd-pad: 7px 10px; }
+}
+@media (min-width: 768px) {
+    .tf .tf-dd { --dd-fs: 15px; --dd-pad: 10px 14px; }
+    .tf .tf-dd__list { border-radius: 8px; }
 }

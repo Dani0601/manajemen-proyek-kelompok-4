@@ -16,7 +16,7 @@
   const FETCH_LIMIT = 100;   // batas maksimum BE per request
   const MAX_FETCH_PAGES = 10;
   const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-  const TYPE_LABEL = { transfer: "Transfer", loan: "Pinjaman" };
+  const TYPE_LABEL = { transfer: "Transfer", loan: "Loan" };
 
   const state = { all: [], page: 1 };
 
@@ -193,7 +193,70 @@
       Object.entries(TYPE_LABEL).map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
     el.team.disabled = false;
     el.type.disabled = false;
+    ddTeam.build();   // <-- tambahkan
+    ddType.build();   // <-- tambahkan
   }
+    // ---------- Dropdown custom (popup selebar field) ----------
+  // <select> asli tetap dipakai (disembunyikan) supaya filter() & event change tidak berubah.
+  function makeDropdown(select) {
+    const wrap = document.createElement("div");
+    wrap.className = "tf-dd";
+    select.parentNode.insertBefore(wrap, select);
+    wrap.appendChild(select);
+    select.classList.add("tf-dd__native");
+    select.tabIndex = -1;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tf-dd__btn";
+    btn.setAttribute("aria-haspopup", "listbox");
+    btn.setAttribute("aria-expanded", "false");
+    wrap.appendChild(btn);
+
+    const list = document.createElement("ul");
+    list.className = "tf-dd__list";
+    list.setAttribute("role", "listbox");
+    list.hidden = true;
+    wrap.appendChild(list);
+
+    const close = () => { list.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+    const open = () => {
+      if (btn.disabled) return;
+      list.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      list.querySelector(".is-selected")?.scrollIntoView({ block: "nearest" });
+    };
+
+    function build() {
+      list.innerHTML = Array.from(select.options).map((o, i) =>
+        `<li role="option" data-value="${esc(o.value)}" aria-selected="${i === select.selectedIndex}"` +
+        `${i === select.selectedIndex ? ' class="is-selected"' : ""}>${esc(o.textContent)}</li>`
+      ).join("");
+      btn.textContent = select.options[select.selectedIndex]?.textContent || "";
+      btn.disabled = select.disabled;
+    }
+
+    btn.addEventListener("click", () => (list.hidden ? open() : close()));
+    list.addEventListener("click", (e) => {
+      const li = e.target.closest("li");
+      if (!li) return;
+      select.value = li.dataset.value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      build();
+      close();
+      btn.focus();
+    });
+    wrap.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { close(); btn.focus(); }
+    });
+    document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) close(); });
+
+    build();
+    return { build };
+  }
+
+  const ddTeam = makeDropdown(el.team);
+  const ddType = makeDropdown(el.type);
 
   // ---------- Muat halaman ----------
   async function load() {
