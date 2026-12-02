@@ -14,7 +14,7 @@ require BASE_PATH . '/views/layouts/navbar.php';
     <div class="tf-filters">
         <label class="tf-search">
             <span class="visually-hidden">Cari pemain</span>
-            <input id="tf-q" type="search" class="tf-search__input" placeholder="Cari pemain..." autocomplete="off">
+            <input id="tf-q" type="search" class="tf-search__input" placeholder="Cari nama pemain..." autocomplete="off">
         </label>
 
         <label class="tf-field">
