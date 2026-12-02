@@ -60,10 +60,14 @@ $trendGroups = [
                 <p class="dash-banner__text">Temukan hero terbaik, build item,<br>dan strategi untuk menang!</p>
             </div>
         </section>
-
-        <!-- TOP 5 WR, BR, PR -->
+        <section class="dash-section" data-dash-section="hero-trend" aria-labelledby="trend-title">
+            <div class="dash-section__header">
+                <h2 id="trend-title" class="dash-section__Tren-title">Hero Tren Rank Publik</h2>
+            </div>
+        </section>
+            <!-- TOP 5 WR, BR, PR -->
         <?php foreach ($heroPanels as $panel): ?>
-            <section class="dash-section" data-dash-section="<?= $panel['id'] ?>" aria-labelledby="<?= $panel['id'] ?>-title">
+            <section class="dash-section-top5" data-dash-section="<?= $panel['id'] ?>" aria-labelledby="<?= $panel['id'] ?>-title">
                 <div class="dash-section__header">
                     <h2 id="<?= $panel['id'] ?>-title" class="dash-section__title">
                         <?= htmlspecialchars($panel['title'], ENT_QUOTES, 'UTF-8') ?>
@@ -82,11 +86,12 @@ $trendGroups = [
                 </div>
             </section>
         <?php endforeach; ?>
+        
 
         <!-- HERO TREN (data turnamen MPL, season berjalan) -->
         <section class="dash-section" data-dash-section="trend" aria-labelledby="trend-title">
             <div class="dash-section__header">
-                <h2 id="trend-title" class="dash-section__title">Hero Tren</h2>
+                <h2 id="trend-title" class="dash-section__Tren-title">Hero Tren MPL ID Season 18</h2>
             </div>
 
             <div class="dash-panel dash-trend" data-dash-panel>
@@ -108,7 +113,7 @@ $trendGroups = [
         <!-- GRAFIK WR vs BR (Chart.js, data dari API) -->
         <section class="dash-section" data-dash-section="chart" aria-labelledby="chart-title">
             <div class="dash-section__header">
-                <h2 id="chart-title" class="dash-section__title">Perbandingan WR dan BR</h2>
+                <h2 id="chart-title" class="dash-section__title">Perbandingan Hero Tren Rank Publik</h2>
             </div>
 
             <div class="dash-panel dash-chart" data-dash-panel>
