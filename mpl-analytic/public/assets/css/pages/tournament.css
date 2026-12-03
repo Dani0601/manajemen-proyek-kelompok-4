@@ -164,6 +164,8 @@
     text-overflow: clip;
     word-break: break-word;
   }
+  .tr-res--schedule,
+  .tr-res--schedule:hover { background: transparent; cursor: default; }
 }
 
 /* Layar sangat kecil (<= 360px) */
@@ -173,6 +175,8 @@
   .tr-table td { padding-inline: 2px; }
   .tr-table .tr-logo { width: 22px; height: 22px; }
   .tr-table__teamwrap { max-width: 100px; gap: 4px; }
+  .tr-res--schedule,
+  .tr-res--schedule:hover { background: transparent; cursor: default; }
 }
 
 /* ===== Skeleton loading Klasemen ===== */
