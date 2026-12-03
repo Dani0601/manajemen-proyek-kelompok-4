@@ -137,6 +137,8 @@
   .tr-res__time { font-size: 14px; padding-left: 16px; } .tr-res__teams { padding-left: 0; align-items:center;}
   .tr-res__team { grid-template-columns: 40px 150px 30px; gap: 16px; } .tr-res .tr-logo { width: 40px; height: 40px; }
   .tr-res__name, .tr-res__score { font-size: 12px; } .tr-chev { display: flex; align-items: center; justify-content: center; width: 40px; }
+  .tr-res--schedule,
+  .tr-res--schedule:hover { background: transparent; cursor: default; }
 }
 
 /* ===== Klasemen: muat di mobile 360px tanpa scroll samping ===== */
