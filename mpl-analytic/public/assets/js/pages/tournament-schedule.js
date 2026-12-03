@@ -86,7 +86,7 @@ console.log("File Jadwal sudah siap dan berhasil dimuat!");
         const matchId = match.match_id || '';
 
         return `
-            <a class="tr-res tr-res--schedule" href="#match-${escapeHTML(matchId)}" data-match-id="${escapeHTML(matchId)}">
+            <a class="tr-res tr-res--schedule">
                 <div class="tr-res__time">${getMatchTime(match)}</div>
                 <div class="tr-res__teams">
                     <div class="tr-res__team">
